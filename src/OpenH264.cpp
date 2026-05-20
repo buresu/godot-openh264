@@ -59,8 +59,8 @@ void OpenH264::_bind_methods() {
 
 String OpenH264::_get_lib_filename() const {
 #if defined(_WIN32)
-#  if defined(__aarch64__)
-    return String("openh264-") + OPENH264_VERSION + "-arm64.dll";
+#  if defined(_M_ARM64) || defined(__aarch64__)
+    return String("openh264-") + OPENH264_VERSION + "-win-arm64.dll";
 #  else
     return String("openh264-") + OPENH264_VERSION + "-win64.dll";
 #  endif
@@ -68,7 +68,7 @@ String OpenH264::_get_lib_filename() const {
     return String("libopenh264-") + OPENH264_VERSION + "-mac-arm64.dylib";
 #else
 #  if defined(__aarch64__)
-    return String("libopenh264-") + OPENH264_VERSION + "-linux-arm64.so.2";
+    return String("libopenh264-") + OPENH264_VERSION + "-linux-arm64.8.so";
 #  else
     return String("libopenh264-") + OPENH264_VERSION + "-linux64.8.so";
 #  endif
@@ -87,8 +87,22 @@ String OpenH264::_get_cdn_url() const {
     return String("http://ciscobinary.openh264.org/") + _get_bz2_filename();
 }
 
-String OpenH264::_get_md5_url() const {
-    return String("http://ciscobinary.openh264.org/") + _get_lib_filename() + ".signed.md5.txt";
+String OpenH264::_get_expected_md5() const {
+#if defined(_WIN32)
+#  if defined(_M_ARM64) || defined(__aarch64__)
+    return "9f4d683a9af470059f31b0b7a13e7c1a";
+#  else
+    return "ce1282f5845f56761954282e4992730d";
+#  endif
+#elif defined(__APPLE__)
+    return "dc5ee5d08b6a7290ff254ded561e14df";
+#else
+#  if defined(__aarch64__)
+    return "9394e36085a540e34fc6e5d16929f151";
+#  else
+    return "1859c0aaf825429cbf36f1f496c5e08c";
+#  endif
+#endif
 }
 
 String OpenH264::_get_license_url() const {
@@ -168,13 +182,6 @@ void OpenH264::_background_download_task() {
         return;
     }
 
-    PackedByteArray md5_data = _download_bytes(_get_md5_url());
-    if (md5_data.is_empty()) {
-        UtilityFunctions::printerr("[openh264] MD5 download failed");
-        call_deferred("_on_download_complete", (int)FAILED);
-        return;
-    }
-
     Error err = _extract_and_save(bz2_data, lib_path);
     if (err != OK) {
         call_deferred("_on_download_complete", (int)err);
@@ -188,7 +195,7 @@ void OpenH264::_background_download_task() {
     }
     PackedByteArray so_data = f->get_buffer(f->get_length());
 
-    if (!_verify_md5(so_data, md5_data)) {
+    if (!_verify_md5(so_data)) {
         UtilityFunctions::printerr("[openh264] MD5 mismatch — removing corrupted file");
         DirAccess::remove_absolute(_globalize_user_path(lib_path));
         call_deferred("_on_download_complete", (int)ERR_INVALID_DATA);
@@ -285,20 +292,10 @@ PackedByteArray OpenH264::_compute_md5(const PackedByteArray &data) const {
     return ctx->finish();
 }
 
-bool OpenH264::_verify_md5(const PackedByteArray &data,
-                            const PackedByteArray &signed_md5_txt) const {
-    String txt = String::utf8(reinterpret_cast<const char *>(signed_md5_txt.ptr()),
-                              signed_md5_txt.size()).strip_edges();
-
-    String expected;
-    if (txt.contains(" = ")) {
-        expected = txt.get_slice(" = ", txt.get_slice_count(" = ") - 1).strip_edges().to_lower();
-    } else {
-        expected = txt.split(" ")[0].strip_edges().to_lower();
-    }
-
+bool OpenH264::_verify_md5(const PackedByteArray &data) const {
+    const String expected = _get_expected_md5();
     if (expected.length() != 32) {
-        UtilityFunctions::printerr("[openh264] Unexpected MD5 format: ", txt.left(64));
+        UtilityFunctions::printerr("[openh264] Invalid expected MD5 for ", _get_lib_filename());
         return false;
     }
 
