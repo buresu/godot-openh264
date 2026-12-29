@@ -35,7 +35,7 @@ protected:
     static void _bind_methods();
 
 private:
-    static constexpr const char *OPENH264_VERSION = "2.6.0";
+    static constexpr const char *OPENH264_VERSION = "2.7.0";
 
     static OpenH264 *_singleton;
 

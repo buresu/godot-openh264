@@ -90,17 +90,17 @@ String OpenH264::_get_cdn_url() const {
 String OpenH264::_get_expected_md5() const {
 #if defined(_WIN32)
 #  if defined(_M_ARM64) || defined(__aarch64__)
-    return "9f4d683a9af470059f31b0b7a13e7c1a";
+    return "099be18e19d8138739ff10159e702e83";
 #  else
-    return "ce1282f5845f56761954282e4992730d";
+    return "77707ca9f4f073939c6782ff7c5c5695";
 #  endif
 #elif defined(__APPLE__)
-    return "dc5ee5d08b6a7290ff254ded561e14df";
+    return "6985eb09ae7a8e6fc7af22d555d636dc";
 #else
 #  if defined(__aarch64__)
-    return "9394e36085a540e34fc6e5d16929f151";
+    return "1f39253bd96a89f5bad3d0e736bfd37c";
 #  else
-    return "1859c0aaf825429cbf36f1f496c5e08c";
+    return "6e421cbde9df2dfe2fadf2098b19351d";
 #  endif
 #endif
 }
