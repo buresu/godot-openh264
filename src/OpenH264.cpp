@@ -87,20 +87,20 @@ String OpenH264::_get_cdn_url() const {
     return String("http://ciscobinary.openh264.org/") + _get_bz2_filename();
 }
 
-String OpenH264::_get_expected_md5() const {
+String OpenH264::_get_expected_sha256() const {
 #if defined(_WIN32)
 #  if defined(_M_ARM64) || defined(__aarch64__)
-    return "099be18e19d8138739ff10159e702e83";
+    return "2f8f11a40d1450fd5c7afc1c5e38b9f6ba6c95c47582845b16c0bfe154ed75a4";
 #  else
-    return "77707ca9f4f073939c6782ff7c5c5695";
+    return "0ef5e7f3b38753b15c13afa0418d4d7805fa228e6adfd3e425bbf758cff1c288";
 #  endif
 #elif defined(__APPLE__)
-    return "6985eb09ae7a8e6fc7af22d555d636dc";
+    return "2e1ae3cd10c08328ca03a1f304fd2a1a2a7e5658c6d5a8582101a963f7995ef0";
 #else
 #  if defined(__aarch64__)
-    return "1f39253bd96a89f5bad3d0e736bfd37c";
+    return "9ac664b0154fd0868491c2a904397b8a05779874c0603b8b1f16ad15de1ffd82";
 #  else
-    return "6e421cbde9df2dfe2fadf2098b19351d";
+    return "1522f873a482923c5ec018a4415e1866898197528828c50f90fd300c94620df3";
 #  endif
 #endif
 }
@@ -195,8 +195,8 @@ void OpenH264::_background_download_task() {
     }
     PackedByteArray so_data = f->get_buffer(f->get_length());
 
-    if (!_verify_md5(so_data)) {
-        UtilityFunctions::printerr("[openh264] MD5 mismatch — removing corrupted file");
+    if (!_verify_sha256(so_data)) {
+        UtilityFunctions::printerr("[openh264] SHA-256 mismatch — removing corrupted file");
         DirAccess::remove_absolute(_globalize_user_path(lib_path));
         call_deferred("_on_download_complete", (int)ERR_INVALID_DATA);
         return;
@@ -284,22 +284,22 @@ PackedByteArray OpenH264::_download_bytes(const String &url) const {
     return result;
 }
 
-PackedByteArray OpenH264::_compute_md5(const PackedByteArray &data) const {
+PackedByteArray OpenH264::_compute_sha256(const PackedByteArray &data) const {
     Ref<HashingContext> ctx;
     ctx.instantiate();
-    ctx->start(HashingContext::HASH_MD5);
+    ctx->start(HashingContext::HASH_SHA256);
     ctx->update(data);
     return ctx->finish();
 }
 
-bool OpenH264::_verify_md5(const PackedByteArray &data) const {
-    const String expected = _get_expected_md5();
-    if (expected.length() != 32) {
-        UtilityFunctions::printerr("[openh264] Invalid expected MD5 for ", _get_lib_filename());
+bool OpenH264::_verify_sha256(const PackedByteArray &data) const {
+    const String expected = _get_expected_sha256();
+    if (expected.length() != 64) {
+        UtilityFunctions::printerr("[openh264] Invalid expected SHA-256 for ", _get_lib_filename());
         return false;
     }
 
-    PackedByteArray hash = _compute_md5(data);
+    PackedByteArray hash = _compute_sha256(data);
     String          actual;
     for (int i = 0; i < hash.size(); i++) {
         char buf[3];
@@ -307,7 +307,7 @@ bool OpenH264::_verify_md5(const PackedByteArray &data) const {
         actual += String(buf);
     }
 
-    UtilityFunctions::print("[openh264] MD5 expected=", expected, " actual=", actual);
+    UtilityFunctions::print("[openh264] SHA-256 expected=", expected, " actual=", actual);
     return actual == expected;
 }
 

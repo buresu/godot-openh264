@@ -54,7 +54,7 @@ private:
     String _get_bz2_filename() const;
     String _get_lib_user_path() const;
     String _get_cdn_url() const;
-    String _get_expected_md5() const;
+    String _get_expected_sha256() const;
     String _get_license_url() const;
     String _get_license_user_path() const;
 
@@ -66,8 +66,8 @@ private:
     void _load_library_task();
 
     PackedByteArray _download_bytes(const String &url) const;
-    PackedByteArray _compute_md5(const PackedByteArray &data) const;
-    bool            _verify_md5(const PackedByteArray &data) const;
+    PackedByteArray _compute_sha256(const PackedByteArray &data) const;
+    bool            _verify_sha256(const PackedByteArray &data) const;
     Error           _extract_and_save(const PackedByteArray &bz2_data,
                                       const String &dst_path) const;
 
