@@ -137,11 +137,9 @@ void VideoStreamPlaybackOpenH264::_advance_frame() {
     }
 
     MP4D_file_offset_t ofs;
-    unsigned           size         = 0;
-    unsigned           timestamp_ms = 0;
-    unsigned           duration_ms  = 0;
+    unsigned           size = 0;
 
-    ofs = MP4D_frame_offset(&_mp4, _track_idx, _sample_idx, &size, &timestamp_ms, &duration_ms);
+    ofs = MP4D_frame_offset(&_mp4, _track_idx, _sample_idx, &size, nullptr, nullptr, nullptr, nullptr);
 
     if (size == 0 || ofs + size > (MP4D_file_offset_t)_file_data.size()) {
         ++_sample_idx;
@@ -192,9 +190,9 @@ int VideoStreamPlaybackOpenH264::_detect_first_frame_slice_count() const {
         return 1;
     }
 
-    unsigned           ofs_size = 0, ts_ms = 0, dur_ms = 0;
+    unsigned           ofs_size = 0;
     MP4D_file_offset_t ofs = MP4D_frame_offset(
-            &_mp4, _track_idx, 0, &ofs_size, &ts_ms, &dur_ms);
+            &_mp4, _track_idx, 0, &ofs_size, nullptr, nullptr, nullptr, nullptr);
 
     if (ofs_size == 0 || ofs + ofs_size > (MP4D_file_offset_t)_file_data.size()) {
         return 1;
