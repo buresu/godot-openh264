@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(godot-openh264 VERSION 1.1.2)
+project(godot-openh264 VERSION 1.2.0)
 
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Build type" FORCE)
