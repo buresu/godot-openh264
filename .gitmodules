@@ -8,7 +8,7 @@
 [submodule "lib/openh264"]
 	path = lib/openh264
 	url = https://github.com/cisco/openh264.git
-	branch = openh264v2.4.1
+	branch = openh264v2.7.0
 [submodule "lib/bzip2"]
 	path = lib/bzip2
 	url = https://gitlab.com/bzip2/bzip2.git
